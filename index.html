@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c0b">
+  <meta name="description" content="A small slider for when remembering a result is cheaper than working it out again.">
+  <meta name="referrer" content="no-referrer">
+  <title>When is remembering cheaper?</title>
+  <style>
+    :root {
+      --bg: #0a0c0b;
+      --bg-card: #111513;
+      --text: #e4ece6;
+      --muted: #8b968e;
+      --faint: #5c665f;
+      --line: #1e2622;
+      --line-strong: #2a3530;
+      --accent: #8fd4a2;
+      --accent-soft: rgba(143, 212, 162, 0.14);
+      --accent-glow: rgba(143, 212, 162, 0.22);
+      --rediscover: #d0b07a;
+      --rediscover-soft: rgba(208, 176, 122, 0.16);
+      --danger: #e0a0a0;
+      --focus: #b6ebc4;
+      --radius: 14px;
+      --pad: clamp(1.15rem, 4.2vw, 2rem);
+      --max: 40rem;
+      --sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(143, 212, 162, 0.09), transparent 60%);
+    }
+
+    .wrap {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      padding: calc(1.5rem + env(safe-area-inset-top)) var(--pad) calc(3rem + env(safe-area-inset-bottom));
+    }
+
+    h1 {
+      font-size: clamp(1.45rem, 5.4vw, 1.85rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin: 0 0 0.7rem;
+    }
+
+    .lede {
+      color: var(--muted);
+      margin: 0 0 1.6rem;
+      max-width: 36em;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem 1rem 1.05rem;
+      box-shadow: 0 0 48px rgba(143, 212, 162, 0.04);
+    }
+
+    .control {
+      margin: 0 0 1rem;
+    }
+
+    .control:last-of-type { margin-bottom: 0.15rem; }
+
+    .control-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .control label {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .control .symbol {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-weight: 600;
+      margin-right: 0.2rem;
+    }
+
+    .control input[type="number"] {
+      width: auto;
+      min-width: 5.6rem;
+      max-width: 46vw;
+      field-sizing: content;
+      appearance: textfield;
+      -moz-appearance: textfield;
+      margin: 0;
+      padding: 0.28rem 0.4rem;
+      background: #0c0f0e;
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+      text-align: right;
+    }
+
+    .control input[type="number"]::-webkit-inner-spin-button,
+    .control input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .control input[type="number"]:focus,
+    .control input[type="range"]:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .control input[type="number"]:focus { outline-offset: 1px; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]:focus { outline: none; }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+      border-radius: 999px;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      background: var(--line-strong);
+      border-radius: 999px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      margin-top: -9px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0e1511;
+      box-shadow: 0 0 0 3px var(--accent-soft), 0 0 16px var(--accent-glow);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      background: var(--line-strong);
+      border-radius: 999px;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #0e1511;
+      box-shadow: 0 0 0 3px var(--accent-soft), 0 0 16px var(--accent-glow);
+    }
+
+    .clamp-note {
+      display: none;
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .clamp-note.is-visible { display: block; }
+
+    .result {
+      margin: 1.15rem 0 1.25rem;
+      padding: 1rem 1.05rem 1.05rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, var(--accent-soft), transparent 70%),
+        var(--bg-card);
+    }
+
+    .result.never {
+      background:
+        linear-gradient(180deg, rgba(224, 160, 160, 0.08), transparent 70%),
+        var(--bg-card);
+    }
+
+    .result-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.25rem;
+    }
+
+    .result-main {
+      font-size: clamp(1.25rem, 4.6vw, 1.55rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .result.never .result-main { color: #f0c8c8; }
+
+    .result-note {
+      color: var(--muted);
+      margin: 0.4rem 0 0;
+      font-size: 0.95rem;
+    }
+
+    .equation {
+      margin: 0 0 1.25rem;
+      padding: 0 0.15rem;
+    }
+
+    .equation p { margin: 0 0 0.7rem; color: var(--muted); }
+
+    .equation p:last-child { margin-bottom: 0; }
+
+    .equation .eq {
+      display: block;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+      margin-top: 0.2rem;
+    }
+
+    .equation var {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .graph-wrap {
+      margin: 0 0 1.35rem;
+    }
+
+    .graph-frame {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0.7rem 0.45rem 0.55rem 0.2rem;
+    }
+
+    .graph-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem 1.15rem;
+      padding: 0.15rem 0.6rem 0.55rem;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .swatch {
+      width: 1.05rem;
+      height: 0;
+      border-top: 2.5px solid currentColor;
+      border-radius: 2px;
+    }
+
+    .swatch.remember { color: var(--accent); }
+    .swatch.rediscover { color: var(--rediscover); border-top-style: dashed; }
+
+    .examples {
+      margin: 0 0 1.5rem;
+    }
+
+    .examples-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin: 0 0 0.5rem;
+    }
+
+    .examples-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .examples-list button {
+      font: inherit;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 0.32rem 0.7rem;
+      cursor: pointer;
+    }
+
+    .examples-list button:hover,
+    .examples-list button[aria-pressed="true"] {
+      color: var(--text);
+      border-color: #3d5246;
+      background: var(--accent-soft);
+    }
+
+    .examples-list button:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    h2 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin: 0 0 0.45rem;
+    }
+
+    .assumptions {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .assumptions p { margin: 0 0 0.7rem; }
+    .assumptions p:last-child { margin-bottom: 0; }
+
+    footer {
+      margin-top: 2.2rem;
+      color: var(--faint);
+      font-size: 0.85rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        padding-top: calc(1rem + env(safe-area-inset-top));
+      }
+      h1 { margin-bottom: 0.4rem; }
+      .lede { margin-bottom: 0.95rem; }
+      .panel { padding: 0.85rem 0.9rem 0.85rem; }
+      .control { margin-bottom: 0.7rem; }
+      .result { margin: 0.85rem 0 0.85rem; }
+      .graph-wrap {
+        margin-left: calc(0.35rem - var(--pad));
+        margin-right: calc(0.35rem - var(--pad));
+        margin-bottom: 1.15rem;
+      }
+      .graph-frame {
+        padding: 0.55rem 0.25rem 0.4rem 0.1rem;
+      }
+      .legend {
+        font-size: 13px;
+        padding: 0.3rem 0.55rem 0.45rem;
+      }
+    }
+
+    @media (min-width: 720px) {
+      html, body { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>When is remembering cheaper?</h1>
+    <p class="lede">Change the costs and watch when memory pays off. Nothing about a system’s intelligence has to change — just the prices.</p>
+
+    <div class="panel">
+      <div class="control">
+        <div class="control-top">
+          <label for="k-input"><span class="symbol" aria-hidden="true">K</span> Cost to build memory</label>
+          <input type="number" id="k-input" min="0" max="1000000000" step="any" inputmode="decimal" value="50" aria-describedby="k-hint clamp-note">
+        </div>
+        <input type="range" id="k-slider" min="0" max="500" step="1" value="50" aria-label="Cost to build memory, slider">
+        <p class="sr-only" id="k-hint">One-time construction cost.</p>
+      </div>
+      <div class="control">
+        <div class="control-top">
+          <label for="d-input"><span class="symbol" aria-hidden="true">D</span> Cost to rediscover</label>
+          <input type="number" id="d-input" min="0" max="1000000000" step="any" inputmode="decimal" value="25" aria-describedby="d-hint clamp-note">
+        </div>
+        <input type="range" id="d-slider" min="0" max="200" step="1" value="25" aria-label="Cost to rediscover, slider">
+        <p class="sr-only" id="d-hint">Cost of working the result out again.</p>
+      </div>
+      <div class="control">
+        <div class="control-top">
+          <label for="u-input"><span class="symbol" aria-hidden="true">U</span> Cost to reuse</label>
+          <input type="number" id="u-input" min="0" max="1000000000" step="any" inputmode="decimal" value="6" aria-describedby="u-hint clamp-note">
+        </div>
+        <input type="range" id="u-slider" min="0" max="200" step="1" value="6" aria-label="Cost to reuse, slider">
+        <p class="sr-only" id="u-hint">Cost of applying a stored result.</p>
+      </div>
+    </div>
+    <p class="clamp-note" id="clamp-note" role="status" hidden>Costs are limited to 0 through 1,000,000,000.</p>
+
+    <section class="result" id="result-card" aria-live="polite">
+      <p class="result-label" id="result-label">Break-even</p>
+      <p class="result-main" id="result-main" data-result="use:3">Remembering becomes cheaper by the 3rd use</p>
+      <p class="result-note" id="result-note"></p>
+    </section>
+
+    <section class="graph-wrap" aria-labelledby="graph-heading">
+      <h2 id="graph-heading">Cumulative cost</h2>
+      <div class="graph-frame">
+        <p id="graph-desc" class="sr-only">
+          Two lines of cumulative cost against the number of uses. Rediscover every time costs n times D. Remember costs K plus n times U.
+        </p>
+        <svg id="graph" viewBox="0 0 420 512" role="img" aria-labelledby="graph-heading graph-desc" focusable="false"></svg>
+        <div class="legend" aria-hidden="true">
+          <span><i class="swatch rediscover"></i> Rediscover, nD</span>
+          <span><i class="swatch remember"></i> Remember, K + nU</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="equation" aria-label="Equation">
+      <p>
+        Let <var>S</var> = <var>D</var> − <var>U</var>. Right now <span class="eq" id="s-line" style="display:inline;margin:0"><var>S</var> = 19</span>.
+      </p>
+      <p>
+        Assuming equal outcomes and reliable reuse, memory is strictly cheaper after <var>n</var> later uses when
+        <span class="eq" id="inequality"><var>nS</var> &gt; <var>K</var></span>
+      </p>
+      <p>
+        The first strictly cheaper use is <span class="eq" style="display:inline;margin:0">floor(<var>K</var>/<var>S</var>) + 1</span> when <var>S</var> &gt; 0. If <var>S</var> ≤ 0, it never pays off.
+      </p>
+    </section>
+
+    <div class="examples">
+      <p class="examples-label" id="examples-label">Examples</p>
+      <div class="examples-list" id="examples-list" role="group" aria-labelledby="examples-label"></div>
+    </div>
+
+    <section class="assumptions" aria-labelledby="assumptions-heading">
+      <h2 id="assumptions-heading">Assumptions</h2>
+      <p>Costs are fixed. Both paths give the same outcome, and a stored result can always be applied. Recognising when to reuse something, and the cost of keeping it, are treated as free here. Costs are used to six decimal places. The units are illustrative — not measured computation, energy, or time.</p>
+      <p>An illustration of break-even mathematics applied to memory.</p>
+    </section>
+
+    <footer>by @within_flux</footer>
+  </main>
+
+  <script id="breakeven-math">
+  var MemoryBreakeven = (function () {
+    "use strict";
+
+    var MAX_COST = 1e9;
+    var GRAPH_HORIZON_CAP = 1e9;
+
+    var EXAMPLES = [
+      { K: 50, D: 25, U: 6, expected: 3 },
+      { K: 50, D: 12, U: 10, expected: 26 },
+      { K: 50, D: 25, U: 38, expected: null },
+      { K: 260, D: 40, U: 38, expected: 131 },
+      { K: 280, D: 50, U: 45, expected: 57 },
+      { K: 280, D: 50, U: 36, expected: 21 }
+    ];
+
+    function isNonNegativeNumber(x) {
+      return typeof x === "number" && Number.isFinite(x) && x >= 0;
+    }
+
+    function savings(D, U) {
+      return D - U;
+    }
+
+    function rediscoverCost(D, n) {
+      return n * D;
+    }
+
+    function rememberCost(K, U, n) {
+      return K + n * U;
+    }
+
+    function formatNumber(x) {
+      if (!Number.isFinite(x)) return "—";
+      var abs = Math.abs(x);
+      var signed = x < 0 ? "−" : "";
+      if (abs !== 0 && (abs >= 1e15 || abs < 1e-6)) {
+        return signed + abs.toExponential(2).replace("-", "−");
+      }
+      if (Number.isInteger(x) || Math.abs(x - Math.round(x)) < 1e-10) {
+        var i = String(Math.abs(Math.round(x)));
+        return signed + i.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+      var rounded = Math.round(x * 1e8) / 1e8;
+      var str = String(Math.abs(rounded));
+      var parts = str.split(".");
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return signed + parts.join(".");
+    }
+
+    function isIncompleteNumericInput(raw) {
+      if (typeof raw !== "string") return false;
+      var s = raw.trim();
+      if (s === "") return true;
+      if (!/^[+-]?(?:\.[0-9]*|[0-9]+\.?[0-9]*)(?:[eE][+-]?[0-9]*)?$/.test(s) && !/^[+-]?$/.test(s)) {
+        return false;
+      }
+      return !Number.isFinite(Number(s));
+    }
+
+    function parseCost(raw) {
+      if (raw == null) return { status: "empty", value: null, clamped: false };
+      var s = String(raw).trim();
+      if (s === "") return { status: "empty", value: null, clamped: false };
+      if (isIncompleteNumericInput(s)) return { status: "incomplete", value: null, clamped: false };
+      var v = Number(s);
+      if (v === Infinity) return { status: "ok", value: MAX_COST, clamped: true };
+      if (v === -Infinity) return { status: "ok", value: 0, clamped: true };
+      if (!Number.isFinite(v)) return { status: "invalid", value: null, clamped: false };
+      if (v < 0) return { status: "ok", value: 0, clamped: true };
+      if (v > MAX_COST) return { status: "ok", value: MAX_COST, clamped: true };
+      return { status: "ok", value: v, clamped: false };
+    }
+
+    function graphHorizon(n) {
+      if (n == null || !Number.isFinite(n) || n <= 0) return 20;
+      var h = Math.max(8, Math.ceil(n * 1.45));
+      if (!Number.isFinite(h) || h > GRAPH_HORIZON_CAP) return GRAPH_HORIZON_CAP;
+      return h;
+    }
+
+    /**
+     * First later use at which remembering is strictly cheaper than rediscovering.
+     * Closed form: floor(K/S)+1 when S>0, with at most a one-step float correction.
+     * Returns { ok, S, n } where n is a positive integer, Infinity if too large
+     * to represent, or null if it never pays off.
+     */
+    // Exact arithmetic at a fixed precision: every cost is used to 6 decimal
+    // places, converted to whole millionths, and compared as integers. Inputs are
+    // capped at 1e9, so scaled values stay below 2^53 and BigInt division is exact.
+    var SCALE = 1e6;
+
+    function toUnits(x) {
+      return Math.round(x * SCALE);
+    }
+
+    function firstStrictlyCheaperUse(K, D, U) {
+      if (!isNonNegativeNumber(K) || !isNonNegativeNumber(D) || !isNonNegativeNumber(U)) {
+        return { ok: false, S: NaN, n: null };
+      }
+      var k = toUnits(K), d = toUnits(D), u = toUnits(U);
+      var s = d - u;
+      var S = s / SCALE;
+      if (!(s > 0)) {
+        return { ok: true, S: S, n: null };
+      }
+      if (!Number.isSafeInteger(k) || !Number.isSafeInteger(s)) {
+        return { ok: true, S: S, n: Infinity };
+      }
+      // First n with n*s > k is floor(k/s) + 1; equality is not a win.
+      var n = Number(BigInt(k) / BigInt(s)) + 1;
+      return { ok: true, S: S, n: n };
+    }
+
+    function resultNoteText(K, D, U, n) {
+      if (n == null) return "";
+      if (!Number.isFinite(n)) {
+        return "The first strictly cheaper use is larger than this page can represent.";
+      }
+      var rd = rediscoverCost(D, n);
+      var rm = rememberCost(K, U, n);
+      if (!Number.isFinite(rd) || !Number.isFinite(rm)) {
+        return "Costs at the " + ordinal(n) + " use are too large to show.";
+      }
+      var unit = n === 1 ? "use" : "uses";
+      var bits = "At " + formatNumber(n) + " " + unit + ": rediscover " + formatNumber(rd) + ", remember " + formatNumber(rm) + ".";
+      if (n > 1) {
+        var prd = rediscoverCost(D, n - 1);
+        var prm = rememberCost(K, U, n - 1);
+        if (Number.isFinite(prd) && Number.isFinite(prm)) {
+          var prevUnit = (n - 1) === 1 ? "use" : "uses";
+          bits += " At " + formatNumber(n - 1) + " " + prevUnit + " they were " + formatNumber(prd) + " vs " + formatNumber(prm) + ".";
+        }
+      }
+      return bits;
+    }
+
+    function ordinal(n) {
+      if (!Number.isFinite(n)) return formatNumber(n);
+      var i = Math.round(Math.abs(n));
+      var mod100 = i % 100;
+      var suffix = "th";
+      if (mod100 < 11 || mod100 > 13) {
+        var rem = i % 10;
+        if (rem === 1) suffix = "st";
+        else if (rem === 2) suffix = "nd";
+        else if (rem === 3) suffix = "rd";
+      }
+      return formatNumber(i) + suffix;
+    }
+
+    function resultHeadline(n) {
+      if (n == null) return "Remembering never becomes cheaper";
+      if (!Number.isFinite(n)) {
+        return "Remembering becomes cheaper only after more uses than this page can represent";
+      }
+      return "Remembering becomes cheaper by the " + ordinal(n) + " use";
+    }
+
+    return {
+      EXAMPLES: EXAMPLES,
+      MAX_COST: MAX_COST,
+      GRAPH_HORIZON_CAP: GRAPH_HORIZON_CAP,
+      savings: savings,
+      rediscoverCost: rediscoverCost,
+      rememberCost: rememberCost,
+      formatNumber: formatNumber,
+      ordinal: ordinal,
+      resultHeadline: resultHeadline,
+      parseCost: parseCost,
+      graphHorizon: graphHorizon,
+      firstStrictlyCheaperUse: firstStrictlyCheaperUse,
+      resultNoteText: resultNoteText
+    };
+  })();
+  </script>
+
+  <script id="breakeven-ui">
+  (function () {
+    "use strict";
+
+    var M = MemoryBreakeven;
+    var SLIDER_MAX_EXTENT = 1000;
+    var fields = {
+      K: { input: document.getElementById("k-input"), slider: document.getElementById("k-slider") },
+      D: { input: document.getElementById("d-input"), slider: document.getElementById("d-slider") },
+      U: { input: document.getElementById("u-input"), slider: document.getElementById("u-slider") }
+    };
+
+    var resultCard = document.getElementById("result-card");
+    var resultMain = document.getElementById("result-main");
+    var resultNote = document.getElementById("result-note");
+    var sLine = document.getElementById("s-line");
+    var graph = document.getElementById("graph");
+    var graphDesc = document.getElementById("graph-desc");
+    var examplesList = document.getElementById("examples-list");
+    var clampNote = document.getElementById("clamp-note");
+
+    function formatNumber(x) {
+      return M.formatNumber(x);
+    }
+
+    function formatTick(x) {
+      if (!Number.isFinite(x)) return "";
+      if (x === 0) return "0";
+      var abs = Math.abs(x);
+      if (abs >= 1e9) return (x / 1e9).toFixed(abs >= 1e10 ? 0 : 1).replace(/\.0$/, "") + "B";
+      if (abs >= 1e6) return (x / 1e6).toFixed(abs >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+      if (abs >= 1000) return (x / 1000).toFixed(abs >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k";
+      if (Number.isInteger(x)) return String(x);
+      if (abs >= 10) return x.toFixed(1);
+      return String(Math.round(x * 100) / 100);
+    }
+
+    function setClampVisible(on) {
+      clampNote.hidden = !on;
+      clampNote.classList.toggle("is-visible", !!on);
+    }
+
+    function currentCosts() {
+      var clamped = false;
+      var out = { K: null, D: null, U: null };
+      Object.keys(fields).forEach(function (key) {
+        var field = fields[key];
+        var parsed = M.parseCost(field.input.value);
+        if (parsed.clamped) {
+          clamped = true;
+          field.input.value = String(parsed.value);
+        }
+        if (parsed.status === "ok") {
+          out[key] = parsed.value;
+          syncSlider(field, parsed.value);
+        }
+      });
+      setClampVisible(clamped);
+      return out;
+    }
+
+    function syncSlider(field, value) {
+      var slider = field.slider;
+      if (!slider.hasAttribute("data-base-max")) {
+        slider.setAttribute("data-base-max", slider.getAttribute("max") || "100");
+      }
+      var baseMax = Number(slider.getAttribute("data-base-max"));
+      if (!Number.isFinite(value)) return;
+      var nextMax = baseMax;
+      if (value > baseMax) {
+        nextMax = Math.min(SLIDER_MAX_EXTENT, Math.max(baseMax, Math.ceil(value / 50) * 50));
+      }
+      slider.max = String(nextMax);
+      slider.value = String(Math.min(value, nextMax));
+    }
+
+    function setCosts(K, D, U) {
+      fields.K.input.value = String(K);
+      fields.D.input.value = String(D);
+      fields.U.input.value = String(U);
+      syncSlider(fields.K, K);
+      syncSlider(fields.D, D);
+      syncSlider(fields.U, U);
+      render();
+    }
+
+    function renderResult(costs, result) {
+      resultCard.classList.remove("never");
+      if (costs.K === null || costs.D === null || costs.U === null || !result.ok) {
+        resultMain.textContent = "Enter non-negative costs for K, D, and U";
+        resultMain.setAttribute("data-result", "invalid");
+        resultNote.textContent = "";
+        sLine.innerHTML = "<var>S</var> = —";
+        return;
+      }
+
+      sLine.innerHTML = "<var>S</var> = " + formatNumber(result.S);
+
+      if (result.n === null) {
+        resultCard.classList.add("never");
+        resultMain.textContent = M.resultHeadline(null);
+        resultMain.setAttribute("data-result", "never");
+        if (result.S === 0) {
+          resultNote.textContent = "Reuse costs the same as rediscovering, so the construction cost is never recovered.";
+        } else {
+          resultNote.textContent = "Reuse costs more than rediscovering, so the construction cost is never recovered.";
+        }
+        return;
+      }
+
+      if (!Number.isFinite(result.n)) {
+        resultMain.textContent = M.resultHeadline(result.n);
+        resultMain.setAttribute("data-result", "use:Infinity");
+        resultNote.textContent = M.resultNoteText(costs.K, costs.D, costs.U, result.n);
+        return;
+      }
+
+      resultMain.textContent = M.resultHeadline(result.n);
+      resultMain.setAttribute("data-result", "use:" + String(result.n));
+      resultNote.textContent = M.resultNoteText(costs.K, costs.D, costs.U, result.n);
+    }
+
+    function svgEl(name, attrs, text) {
+      var el = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.keys(attrs || {}).forEach(function (k) {
+        el.setAttribute(k, attrs[k]);
+      });
+      if (text != null) el.textContent = text;
+      return el;
+    }
+
+    function niceTicks(min, max, count) {
+      if (!(max > min) || !Number.isFinite(max) || !Number.isFinite(min)) return [Number.isFinite(min) ? min : 0];
+      var span = max - min;
+      var raw = span / Math.max(count - 1, 1);
+      var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+      var norm = raw / mag;
+      var step = norm >= 7.5 ? 10 * mag : norm >= 3.5 ? 5 * mag : norm >= 1.5 ? 2 * mag : mag;
+      if (!Number.isFinite(step) || step <= 0) return [min, max];
+      var start = Math.ceil(min / step) * step;
+      var ticks = [];
+      if (min === 0) ticks.push(0);
+      var guard = 0;
+      for (var v = start; v <= max + step * 0.0001 && guard < 16; v += step) {
+        guard += 1;
+        var t = Math.round(v / step) * step;
+        if (t < min - step * 0.0001) continue;
+        if (ticks.length && Math.abs(ticks[ticks.length - 1] - t) < step * 0.1) continue;
+        ticks.push(t);
+      }
+      return ticks;
+    }
+
+    function graphSize() {
+      var cssW = Math.round(graph.getBoundingClientRect().width || graph.parentElement.clientWidth || 420);
+      if (!(cssW > 0)) cssW = 420;
+      var cssH = Math.round(cssW * 1.22);
+      if (cssH < 380) cssH = 380;
+      return { W: cssW, H: cssH };
+    }
+
+    function renderGraph(costs, result) {
+      while (graph.firstChild) graph.removeChild(graph.firstChild);
+
+      var size = graphSize();
+      var W = size.W, H = size.H;
+      graph.setAttribute("viewBox", "0 0 " + W + " " + H);
+      var font = 13;
+      var m = { top: 28, right: 18, bottom: 62, left: 68 };
+      var iw = W - m.left - m.right;
+      var ih = H - m.top - m.bottom;
+
+      graph.appendChild(svgEl("rect", { x: 0, y: 0, width: W, height: H, fill: "none" }));
+
+      if (costs.K === null || costs.D === null || costs.U === null || !result.ok) {
+        graph.appendChild(svgEl("text", {
+          x: W / 2, y: H / 2, fill: "#8b968e", "font-size": String(font), "text-anchor": "middle",
+          "font-family": "ui-sans-serif, system-ui, sans-serif"
+        }, "Enter non-negative costs to draw the graph"));
+        graphDesc.textContent = "The graph is waiting for valid costs.";
+        return;
+      }
+
+      var K = costs.K, D = costs.D, U = costs.U, S = result.S;
+      var nMax = M.graphHorizon(result.n);
+      if (!(nMax > 0) || !Number.isFinite(nMax)) nMax = 20;
+
+      var yMax = Math.max(
+        M.rediscoverCost(D, nMax),
+        M.rememberCost(K, U, nMax),
+        K,
+        1
+      );
+      yMax = yMax * 1.08;
+      if (!Number.isFinite(yMax) || yMax <= 0) yMax = 1;
+
+      function xPos(n) { return m.left + (n / nMax) * iw; }
+      function yPos(c) {
+        if (!Number.isFinite(c)) return m.top;
+        return m.top + ih - (c / yMax) * ih;
+      }
+
+      var xTicks = niceTicks(0, nMax, nMax <= 12 ? nMax + 1 : 6);
+      var yTicks = niceTicks(0, yMax, 5);
+      var grid = svgEl("g", { "aria-hidden": "true" });
+      yTicks.forEach(function (t) {
+        var y = yPos(t);
+        grid.appendChild(svgEl("line", {
+          x1: m.left, x2: m.left + iw, y1: y, y2: y,
+          stroke: "#1e2622", "stroke-width": "1"
+        }));
+        grid.appendChild(svgEl("text", {
+          x: m.left - 8, y: y + 4, fill: "#8b968e", "font-size": String(font),
+          "text-anchor": "end", "font-family": "ui-sans-serif, system-ui, sans-serif"
+        }, formatTick(t)));
+      });
+      xTicks.forEach(function (t) {
+        if (t > nMax) return;
+        var x = xPos(t);
+        grid.appendChild(svgEl("line", {
+          x1: x, x2: x, y1: m.top + ih, y2: m.top + ih + 5,
+          stroke: "#5c665f", "stroke-width": "1"
+        }));
+        grid.appendChild(svgEl("text", {
+          x: x, y: m.top + ih + 22, fill: "#8b968e", "font-size": String(font),
+          "text-anchor": "middle", "font-family": "ui-sans-serif, system-ui, sans-serif"
+        }, formatTick(t)));
+      });
+      graph.appendChild(grid);
+
+      graph.appendChild(svgEl("line", {
+        x1: m.left, x2: m.left, y1: m.top, y2: m.top + ih,
+        stroke: "#2a3530", "stroke-width": "1"
+      }));
+      graph.appendChild(svgEl("line", {
+        x1: m.left, x2: m.left + iw, y1: m.top + ih, y2: m.top + ih,
+        stroke: "#2a3530", "stroke-width": "1"
+      }));
+
+      graph.appendChild(svgEl("text", {
+        x: m.left + iw / 2, y: H - 8, fill: "#8b968e", "font-size": String(font),
+        "text-anchor": "middle", "font-family": "ui-sans-serif, system-ui, sans-serif"
+      }, "Uses (n)"));
+      graph.appendChild(svgEl("text", {
+        x: 18, y: m.top + ih / 2, fill: "#8b968e", "font-size": String(font),
+        "text-anchor": "middle", "font-family": "ui-sans-serif, system-ui, sans-serif",
+        transform: "rotate(-90 18 " + (m.top + ih / 2) + ")"
+      }, "Cumulative cost"));
+
+      var rediscoverPts = xPos(0) + "," + yPos(0) + " " + xPos(nMax) + "," + yPos(M.rediscoverCost(D, nMax));
+      var rememberPts = xPos(0) + "," + yPos(K) + " " + xPos(nMax) + "," + yPos(M.rememberCost(K, U, nMax));
+
+      graph.appendChild(svgEl("polyline", {
+        points: rediscoverPts, fill: "none", stroke: "#d0b07a",
+        "stroke-width": "2.25", "stroke-dasharray": "7 5", "stroke-linecap": "round"
+      }));
+      graph.appendChild(svgEl("polyline", {
+        points: rememberPts, fill: "none", stroke: "#8fd4a2",
+        "stroke-width": "2.5", "stroke-linecap": "round"
+      }));
+
+      var desc = "Cumulative cost versus number of uses. Rediscover every time is a line through the origin with slope D. Remember starts at K and rises with slope U.";
+
+      if (S > 0) {
+        var nEq = K / S;
+        var onChart = Number.isFinite(nEq) && nEq >= 0 && nEq <= nMax;
+        if (onChart) {
+          var cEq = M.rediscoverCost(D, nEq);
+          var xEq = xPos(nEq);
+          var yEq = yPos(cEq);
+          graph.appendChild(svgEl("line", {
+            x1: xEq, x2: xEq, y1: yEq, y2: m.top + ih,
+            stroke: "#8fd4a2", "stroke-width": "1", "stroke-dasharray": "3 4", opacity: "0.7"
+          }));
+          graph.appendChild(svgEl("circle", {
+            cx: xEq, cy: yEq, r: "5", fill: "#0a0c0b", stroke: "#8fd4a2", "stroke-width": "2"
+          }));
+          var label = "crossover, n = " + formatNumber(Math.round(nEq * 1000) / 1000);
+          var labelY = yEq - 22;
+          var labelX = xEq - 14;
+          var anchor = "end";
+          if (labelY < m.top + 14) {
+            labelY = Math.min(m.top + ih - 8, yEq + 26);
+          }
+          if (xEq < m.left + 130) {
+            labelX = xEq + 14;
+            anchor = "start";
+          }
+          graph.appendChild(svgEl("text", {
+            x: labelX, y: labelY, fill: "#cfe9d6", "font-size": String(font),
+            "text-anchor": anchor, "font-family": "ui-sans-serif, system-ui, sans-serif",
+            stroke: "#111513", "stroke-width": "6", "paint-order": "stroke",
+            "stroke-linejoin": "round"
+          }, label));
+        } else {
+          graph.appendChild(svgEl("text", {
+            x: m.left + iw - 4, y: m.top + 18, fill: "#8b968e", "font-size": String(font),
+            "text-anchor": "end", "font-family": "ui-sans-serif, system-ui, sans-serif"
+          }, "crossover is off the chart"));
+        }
+        if (result.n != null && Number.isFinite(result.n) && result.n <= nMax) {
+          var xN = xPos(result.n);
+          var yN = yPos(M.rememberCost(K, U, result.n));
+          graph.appendChild(svgEl("circle", {
+            cx: xN, cy: yN, r: "3.5", fill: "#8fd4a2"
+          }));
+        }
+        if (Number.isFinite(nEq)) {
+          desc += " The lines meet at n = " + formatNumber(Math.round(nEq * 1000) / 1000) + ", where costs are equal.";
+        }
+        if (result.n != null) {
+          desc += " The first strictly cheaper use is " + formatNumber(result.n) + ".";
+        }
+        if (!onChart) {
+          desc += " The crossover lies beyond the plotted range.";
+        }
+      } else {
+        desc += " The lines do not cross: remembering never becomes cheaper.";
+        graph.appendChild(svgEl("text", {
+          x: m.left + iw - 4, y: m.top + 18, fill: "#8b968e", "font-size": String(font),
+          "text-anchor": "end", "font-family": "ui-sans-serif, system-ui, sans-serif"
+        }, "the lines do not cross"));
+      }
+
+      graphDesc.textContent = desc;
+    }
+
+    function markExample(costs) {
+      var buttons = examplesList.querySelectorAll("button");
+      buttons.forEach(function (btn) {
+        var match = Number(btn.dataset.k) === costs.K &&
+          Number(btn.dataset.d) === costs.D &&
+          Number(btn.dataset.u) === costs.U;
+        btn.setAttribute("aria-pressed", match ? "true" : "false");
+      });
+    }
+
+    function render() {
+      var costs = currentCosts();
+      var result = (costs.K === null || costs.D === null || costs.U === null)
+        ? { ok: false, S: NaN, n: null }
+        : M.firstStrictlyCheaperUse(costs.K, costs.D, costs.U);
+      renderResult(costs, result);
+      renderGraph(costs, result);
+      markExample(costs);
+    }
+
+    Object.keys(fields).forEach(function (key) {
+      var field = fields[key];
+      field.input.addEventListener("input", function () {
+        render();
+      });
+      field.input.addEventListener("change", function () {
+        var parsed = M.parseCost(field.input.value);
+        if (parsed.status === "ok") field.input.value = String(parsed.value);
+        render();
+      });
+      field.slider.addEventListener("input", function () {
+        field.input.value = field.slider.value;
+        render();
+      });
+    });
+
+    var resizeTimer = 0;
+    window.addEventListener("resize", function () {
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () { render(); }, 80);
+    });
+
+    M.EXAMPLES.forEach(function (ex) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.k = String(ex.K);
+      btn.dataset.d = String(ex.D);
+      btn.dataset.u = String(ex.U);
+      var label = "K=" + ex.K + ", D=" + ex.D + ", U=" + ex.U + " → " + (ex.expected == null ? "never" : String(ex.expected));
+      btn.textContent = label;
+      btn.addEventListener("click", function () {
+        setCosts(ex.K, ex.D, ex.U);
+      });
+      examplesList.appendChild(btn);
+    });
+
+    render();
+  })();
+  </script>
+
+</body>
+</html>
